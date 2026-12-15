@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.env*
+*.password
+*.token
+.scannerwork/
+.ruff_cache/

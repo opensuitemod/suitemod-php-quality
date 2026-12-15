@@ -1,0 +1,14 @@
+#!/bin/sh
+# Run from the checkout with its own sonar-project.properties.
+set -eu
+test -f sonar-project.properties || { echo "Missing sonar-project.properties" >&2; exit 2; }
+config="${XDG_CONFIG_HOME:-$HOME/.config}/suitemod/quality"
+if [ -z "${SONAR_TOKEN:-}" ]; then
+    SONAR_TOKEN=$(cat "$config/$(basename "$PWD").token")
+fi
+export SONAR_TOKEN
+docker run --rm --network suitemod-quality-local \
+    --user "$(id -u):$(id -g)" -e SONAR_TOKEN -e SONAR_HOST_URL=http://sonar:9000 \
+    -e SONAR_USER_HOME=/tmp/sonar -e HOME=/tmp -v "$PWD:/package:ro" -w /package \
+    sonarsource/sonar-scanner-cli@sha256:8bb84373f00346f9a579adb7ccb2999f8cd050ab7167fa9ae08a16069de03c84 \
+    -Dsonar.working.directory=/tmp/scan -Dsonar.scanner.skipJreProvisioning=true "$@" -Dsonar.host.url=http://sonar:9000

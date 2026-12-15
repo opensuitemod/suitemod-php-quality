@@ -1,0 +1,22 @@
+name: suitemod-quality
+services:
+  sonar:
+    image: sonarqube:community@sha256:94ee8e7807f7eabc591eb00000a71d6d4e13327e631a3af0cd9b8abe2d3d6be6
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      SONAR_TELEMETRY_ENABLE: "false"
+    volumes:
+      - data:/opt/sonarqube/data
+      - logs:/opt/sonarqube/logs
+      - extensions:/opt/sonarqube/extensions
+    ulimits:
+      nofile: 131072
+      nproc: 8192
+networks:
+  default:
+    name: suitemod-quality-local
+volumes:
+  data:
+  logs:
+  extensions:
