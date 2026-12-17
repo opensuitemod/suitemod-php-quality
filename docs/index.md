@@ -1,5 +1,10 @@
 # Use Suitemod PHP Quality
 
+Use `review` for [test design, timings, mutations and static analysis](review.md),
+`coverage` for [missed statements](#coverage) and `layout` for
+[test discovery and portable case packs](#test-discovery). The repository
+also includes an optional [local SonarQube setup](analysis.md).
+
 ## Install the CLI
 
 The [GitHub release](https://github.com/opensuitemod/suitemod-php-quality/releases)
