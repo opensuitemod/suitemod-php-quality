@@ -85,4 +85,7 @@ filter are invisible. Check the filter and review missed outcomes before
 changing tests. For example, an uncovered denial might need only a second
 request after revoking access in an existing workflow.
 
+For test timing, similar tests, decision gaps and mutation survivors see
+[Review a PHP test suite](review.md).
+
 For maintainability and bug analysis see [Run SonarQube locally](analysis.md).

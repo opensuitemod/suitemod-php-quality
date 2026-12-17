@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Review JUnit timings, PHPUnit branch and path gaps and matching line coverage.
+- Compare test syntax with an optional trusted PHP-Parser installation.
+- Report Infection survivors and compare isolated mutation outcomes.
+- Import PHPStan and SonarQube findings, retaining their rule identifiers.
+- Read analysis reports from the GitHub Action without running project code.
+
 ## 1.0.0
 
 - Run discovery and Clover reporting as a standalone CLI or a GitHub Action.
