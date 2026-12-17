@@ -1,11 +1,26 @@
 name: Suitemod PHP Quality
-description: Check PHPUnit file selection and JSON case packs, or report missed statements from Clover.
+description: Check PHPUnit discovery, summarize Clover coverage or review existing test and analysis reports.
 inputs:
   path:
     description: Directory of the PHP checkout
     default: '.'
   clover:
     description: Report a PHPUnit Clover file relative to path instead of checking test layout
+    default: ''
+  junit:
+    description: PHPUnit JUnit XML relative to path
+    default: ''
+  coverage-xml:
+    description: PHPUnit coverage XML directory relative to path
+    default: ''
+  infection:
+    description: Full Infection JSON relative to path
+    default: ''
+  phpstan:
+    description: PHPStan JSON relative to path
+    default: ''
+  sonar:
+    description: SonarQube issues export relative to path
     default: ''
 runs:
   using: composite
@@ -15,14 +30,28 @@ runs:
       env:
         PROJECT_DIR: ${{ inputs.path }}
         CLOVER_FILE: ${{ inputs.clover }}
+        JUNIT_REPORT: ${{ inputs.junit }}
+        COVERAGE_XML_REPORT: ${{ inputs.coverage-xml }}
+        INFECTION_REPORT: ${{ inputs.infection }}
+        PHPSTAN_REPORT: ${{ inputs.phpstan }}
+        SONAR_REPORT: ${{ inputs.sonar }}
       run: |
         cd -- "$PROJECT_DIR"
         # File names and diagnostics are data, never runner commands.
         marker=$(cat /proc/sys/kernel/random/uuid)
         echo "::stop-commands::$marker"
         trap 'echo "::$marker::"' EXIT
+        review=()
+        if [[ -n "$JUNIT_REPORT" ]]; then review+=("--junit=$JUNIT_REPORT"); fi
+        if [[ -n "$COVERAGE_XML_REPORT" ]]; then review+=("--coverage-xml=$COVERAGE_XML_REPORT"); fi
+        if [[ -n "$INFECTION_REPORT" ]]; then review+=("--infection=$INFECTION_REPORT"); fi
+        if [[ -n "$PHPSTAN_REPORT" ]]; then review+=("--phpstan=$PHPSTAN_REPORT"); fi
+        if [[ -n "$SONAR_REPORT" ]]; then review+=("--sonar=$SONAR_REPORT"); fi
         if [[ -n "$CLOVER_FILE" ]]; then
           python3 -I "$GITHUB_ACTION_PATH/quality" coverage -- "$CLOVER_FILE"
-        else
+        elif (( ! ${#review[@]} )); then
           python3 -I "$GITHUB_ACTION_PATH/quality" layout .
+        fi
+        if (( ${#review[@]} )); then
+          python3 -I "$GITHUB_ACTION_PATH/quality" review "${review[@]}"
         fi

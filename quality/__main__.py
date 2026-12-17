@@ -1,4 +1,4 @@
-"""Inspect PHPUnit test layout or summarize an existing Clover report."""
+"""Check PHPUnit discovery, summarize Clover coverage or review test and analysis evidence."""
 
 import argparse
 import json
@@ -9,8 +9,9 @@ from xml.etree import ElementTree as ET
 
 import clover
 import layout
+import review
 
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 
 
 def inspect_layout(roots, as_json):
@@ -41,11 +42,24 @@ def main():
     check.add_argument('repositories', nargs='*', default=[Path.cwd()], type=Path, help='Git checkout (default: .)')
     coverage = commands.add_parser('coverage', help='rank missed statements in PHPUnit Clover XML')
     coverage.add_argument('report', type=Path)
-    for subcommand in (check, coverage):
+    advisory = commands.add_parser('review', help='review test behavior and import analysis reports')
+    review.configure(advisory)
+    for subcommand in (check, coverage, advisory):
         subcommand.add_argument('--json', action='store_true', help='emit machine-readable results')
     args = parser.parse_args()
     if args.command == 'layout':
         return inspect_layout(args.repositories, args.json)
+    if args.command == 'review':
+        try:
+            report = review.run(args)
+        except (ET.ParseError, OSError, ValueError, LookupError, TypeError, AttributeError,
+                subprocess.CalledProcessError, RuntimeError) as error:
+            parser.error(f'Cannot review input: {error}')
+        if args.json:
+            print(json.dumps(report))
+        else:
+            review.display(report)
+        return 0
     try:
         report = clover.summarize(args.report)
     except (ET.ParseError, OSError, ValueError, LookupError) as error:

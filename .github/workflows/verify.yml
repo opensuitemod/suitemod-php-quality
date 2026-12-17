@@ -10,7 +10,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the isolated PHP syntax parser
+        run: |
+          mkdir "$RUNNER_TEMP/parser"
+          composer --working-dir="$RUNNER_TEMP/parser" require --no-plugins --no-scripts --no-interaction nikic/php-parser:5.10.0
       - run: python3 -B -m unittest discover
+        env:
+          QUALITY_TEST_PARSER: ${{ runner.temp }}/parser/vendor/nikic/php-parser
       - run: docker compose config --quiet
       - run: shellcheck scan
       - name: Build and verify the standalone CLI
@@ -29,6 +35,7 @@ jobs:
           echo '<?php' > tests/ExampleTest.php
           echo '<phpunit><testsuites><testsuite name="example"><directory>tests</directory></testsuite></testsuites></phpunit>' > phpunit.xml
           echo '<coverage><project><file name="Example.php"><line num="2" type="stmt" count="0"/><metrics statements="1" coveredstatements="0"/></file><metrics statements="1" coveredstatements="0"/></project></coverage>' > clover.xml
+          echo '<testsuite><testcase class="ExampleTest" name="test_example" time="1.2"/></testsuite>' > junit.xml
       - uses: ./
         with:
           path: ${{ runner.temp }}/php project
@@ -36,3 +43,4 @@ jobs:
         with:
           path: ${{ runner.temp }}/php project
           clover: clover.xml
+          junit: junit.xml
