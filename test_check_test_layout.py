@@ -1,6 +1,5 @@
 """Regression tests for discovery and malformed-case rejection; no databases."""
 
-import importlib.util
 import json
 import subprocess
 import tempfile
@@ -8,9 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location('layout', Path(__file__).with_name('check-test-layout.py'))
-layout = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(layout)
+from quality import layout
 
 
 class TestLayoutTest(unittest.TestCase):
@@ -50,6 +47,16 @@ class TestLayoutTest(unittest.TestCase):
         selected, errors = self.discover(config)
         self.assertEqual([], errors)
         self.assertEqual({'OneTest.php', 'TwoTest.php'}, {path.name for path in selected})
+
+    def test_local_config_overrides_dist_and_exclusions_only_filter_directory_scans(self):
+        subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
+        self.write('phpunit.xml.dist', '<phpunit/>')
+        self.write('tests/Helper.php', '<?php')
+        self.write('phpunit.xml', """<phpunit><testsuite name="all">
+          <directory suffix="">tests</directory><directory>tests/Feature/Optional</directory>
+          <exclude>tests/Feature/Optional</exclude><file>tests/Feature/Optional/TwoTest.php</file>
+        </testsuite></phpunit>""")
+        self.assertEqual(([], 2, 0), layout.check_repository(self.root))
 
     def test_missing_directories_files_and_empty_suites_fail(self):
         config = self.write('phpunit.xml', '''<phpunit><testsuites><testsuite name="broken">

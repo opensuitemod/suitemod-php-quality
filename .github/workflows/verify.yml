@@ -13,3 +13,26 @@ jobs:
       - run: python3 -B -m unittest discover
       - run: docker compose config --quiet
       - run: shellcheck scan
+      - name: Build and verify the standalone CLI
+        run: |
+          python3 build-cli.py
+          ./php-quality --version
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$(./php-quality --version)" = "php-quality ${GITHUB_REF_NAME#v}"
+          fi
+      - name: Prepare an independent PHP checkout
+        run: |
+          project="$RUNNER_TEMP/php project"
+          git init -q "$project"
+          cd "$project"
+          mkdir tests
+          echo '<?php' > tests/ExampleTest.php
+          echo '<phpunit><testsuites><testsuite name="example"><directory>tests</directory></testsuite></testsuites></phpunit>' > phpunit.xml
+          echo '<coverage><project><file name="Example.php"><line num="2" type="stmt" count="0"/><metrics statements="1" coveredstatements="0"/></file><metrics statements="1" coveredstatements="0"/></project></coverage>' > clover.xml
+      - uses: ./
+        with:
+          path: ${{ runner.temp }}/php project
+      - uses: ./
+        with:
+          path: ${{ runner.temp }}/php project
+          clover: clover.xml
