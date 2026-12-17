@@ -1,8 +1,27 @@
 # Suitemod PHP Quality
 
-Find test files PHPUnit skips or selects twice, then see which statements
-a test run missed. Review test syntax, timings and mutation survivors.
-The CLI never boots the application or runs its tests.
+[![CI](https://github.com/opensuitemod/suitemod-php-quality/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/opensuitemod/suitemod-php-quality/actions/workflows/verify.yml)
+[![Latest release](https://img.shields.io/github/v/release/opensuitemod/suitemod-php-quality)](https://github.com/opensuitemod/suitemod-php-quality/releases/latest)
+[![License](https://img.shields.io/github/license/opensuitemod/suitemod-php-quality)](LICENSE)
+
+Review PHP code and test quality from a terminal or GitHub Actions.
+Combine test timings, coverage, mutation results and static analysis in
+one review. The CLI reads existing reports without booting your application.
+
+[Try the CLI](#try-it) · [GitHub Actions](#github-actions) · [Documentation](docs/index.md)
+
+## Capabilities
+
+| Task | What you can check |
+| --- | --- |
+| [Static analysis](docs/review.md#review-static-analysis-beside-test-evidence) | Read PHPStan and SonarQube JSON alongside test results. Retain diagnostic IDs and messages. |
+| [Coverage](docs/index.md#coverage) | Rank files by missed Clover statements and locate missed lines. |
+| [Branches and paths](docs/review.md#find-decisions-that-need-a-closer-look) | Find untested decisions in PHPUnit XML and compare lines reached by passing tests. |
+| [Mutation testing](docs/review.md#check-assertion-strength-with-infection) | Review surviving and uncovered Infection mutations. Compare isolated test runs locally. |
+| [Test timing](docs/review.md#find-slow-tests) | Set a threshold for slow cases in JUnit and count skipped and failed cases. |
+| [Test design](docs/review.md#compare-test-syntax) | Check for trivial assertions, repeated setup, similar tests, reflection and heavy use of doubles with the optional local PHP parser. |
+| [Discovery](docs/index.md#test-discovery) | Find skipped files, duplicate selections and empty PHPUnit suites. Validate portable JSON case packs. |
+| [Local SonarQube](docs/analysis.md) | Run the separate Docker service and scanner. Check the PHP quality profile for drift. |
 
 ## Try it
 
@@ -19,8 +38,19 @@ from an existing test run, even without a source checkout. Both accept
 
 ## Review tests
 
-Start with an existing JUnit report. Add a PHPUnit coverage XML directory
-to compare the lines reached by passing tests and locate missed decisions.
+Review test timings and a PHPStan finding together. Supply reports from
+the same revision.
+
+```sh
+python3 -I quality review --junit build/junit.xml --phpstan build/phpstan.json --slow 1
+```
+
+For example, if a refund test takes 1.8 seconds and PHPStan flags an
+undefined variable, both appear in the review. Raising the threshold to
+`--slow 2` leaves the PHPStan finding visible.
+
+To compare the lines reached by passing tests and locate missed decisions,
+supply a PHPUnit coverage XML directory.
 
 ```sh
 python3 -I quality review --junit build/junit.xml --coverage-xml build/coverage
@@ -53,9 +83,8 @@ Pin actions to the reviewed commit SHA when an immutable reference is required.
 
 ## What the results mean
 
-- [Discovery](docs/index.md#test-discovery) checks file selection and the structure of portable JSON case packs.
-- [Coverage](docs/index.md#coverage) ranks files by missed statements and lists exact line ranges when available.
-- [Optional SonarQube analysis](docs/analysis.md) checks PHP defects and maintainability using a local Docker service.
+A valid review exits successfully even when it reports findings. Keep your
+test runner and analyzer checks in CI. Use `--json` for all findings.
 
 A covered line may have no meaningful assertion. Two tests can execute the
 same line while protecting different outcomes. Review the behavior before

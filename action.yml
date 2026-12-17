@@ -1,5 +1,5 @@
 name: Suitemod PHP Quality
-description: Check PHPUnit discovery, summarize Clover coverage or review existing test and analysis reports.
+description: Review test timings, coverage, Infection, PHPStan and SonarQube reports or check PHPUnit discovery.
 inputs:
   path:
     description: Directory of the PHP checkout
@@ -25,7 +25,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Inspect PHPUnit data
+    - name: Check test layout or review PHP quality reports
       shell: bash
       env:
         PROJECT_DIR: ${{ inputs.path }}
