@@ -2,7 +2,12 @@
 
 Use the [contributor checks](README.md#contribute). Keep PHPUnit discovery
 usable with Git and the Python standard library. Use fixture directories
-for layout changes. Check policy changes against an isolated local server
+for layout changes. Compare Clover results with PHPUnit's statement totals.
+Test both CLI modes from a standalone build outside this checkout. Keep the
+GitHub Action read-only and never execute PHP from the inspected project.
+For a CLI release, build from the approved commit, check the version and
+attach `php-quality` and `SHA256SUMS` to its GitHub release.
+Check policy changes against an isolated local server
 with a synthetic project. Preserve read-only checks and stop before applying
 exclusions when the analyzer changes a rule's classification.
 
